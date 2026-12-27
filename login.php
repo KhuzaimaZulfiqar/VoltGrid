@@ -73,7 +73,7 @@ init_secure_session();
         <form id="authForm" style="display:flex;flex-direction:column;gap:0.9rem;">
             <div id="nameFieldWrap" class="form-field hidden">
                 <label for="authFullName">Full Name</label>
-                <input type="text" id="authFullName" class="form-input" maxlength="100" placeholder="e.g., Abdullah Zafar">
+                <input type="text" id="authFullName" class="form-input" maxlength="100" placeholder="e.g., Khuzaima Zulfiqar">
             </div>
 
             <div class="form-field">
