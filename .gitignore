@@ -1,0 +1,44 @@
+# ==============================================================================
+# VoltGrid — Git Ignore Rules
+# Keep secrets, build binaries, logs, and editor artifacts out of GitHub.
+# ==============================================================================
+
+# Environment secrets (NEVER commit real credentials or API keys)
+.env
+.env.local
+.env.*.local
+
+# Application and server logs
+*.log
+logs/
+
+# Compiled C++17 optimizer binaries (platform-specific)
+engine/optimizer
+engine/optimizer.exe
+engine/*.o
+engine/*.obj
+engine/*.pdb
+
+# OS-generated metadata files
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# IDE and editor directories/files
+.vscode/
+.idea/
+.fleet/
+.settings/
+nbproject/
+*.iml
+*.swp
+*.swo
+*~
+
+# Temporary & cache files
+node_modules/
+tmp/
+cache/
+*.tmp
+
