@@ -1,0 +1,213 @@
+<?php
+/**
+ * =============================================================================
+ * VoltGrid — User Authentication & 1-Click Demo Session API
+ * File: /api/auth.php
+ * =============================================================================
+ * GET  /api/auth.php
+ *      Returns current signed-in user session status.
+ *
+ * POST /api/auth.php (CSRF-protected)
+ *      Actions:
+ *        - "login"    : email + password verified with password_verify()
+ *        - "register" : full_name + email + password hashed with password_hash()
+ *        - "demo"     : 1-click "Continue as Demo User" for instant testing
+ *        - "logout"   : clears active user session
+ * =============================================================================
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/db.php';
+
+require_method(['GET', 'POST']);
+init_secure_session();
+
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+if ($method === 'GET') {
+    $user = $_SESSION['voltgrid_user'] ?? null;
+    json_response([
+        'ok'        => true,
+        'logged_in' => is_array($user),
+        'user'      => is_array($user) ? $user : null,
+    ], 200);
+}
+
+$payload = read_json_body(16384);
+require_csrf_token($payload);
+
+$action = validate_enum(
+    $payload['action'] ?? 'login',
+    ['login', 'register', 'demo', 'logout'],
+    'login'
+);
+
+// 1. Sign Out
+if ($action === 'logout') {
+    unset($_SESSION['voltgrid_user']);
+    session_regenerate_id(true);
+    json_response([
+        'ok'      => true,
+        'message' => 'Signed out successfully.',
+    ], 200);
+}
+
+// 2. 1-Click "Continue as Demo User" (works even if MySQL isn't seeded yet!)
+if ($action === 'demo') {
+    $demoUser = [
+        'id'               => 1,
+        'full_name'        => 'Demo Homeowner',
+        'email'            => 'demo@voltgrid.pk',
+        'role'             => 'demo',
+        'active_preset_id' => 1,
+    ];
+
+    $dbErr = null;
+    $pdo   = try_get_db_connection($dbErr);
+    if ($pdo instanceof PDO) {
+        try {
+            $stmt = $pdo->prepare("SELECT id, full_name, email, role, active_preset_id FROM users WHERE email = 'demo@voltgrid.pk' LIMIT 1");
+            $stmt->execute();
+            $row = $stmt->fetch();
+            if ($row) {
+                $demoUser = [
+                    'id'               => (int) $row['id'],
+                    'full_name'        => (string) $row['full_name'],
+                    'email'            => (string) $row['email'],
+                    'role'             => (string) $row['role'],
+                    'active_preset_id' => (int) ($row['active_preset_id'] ?? 1),
+                ];
+            }
+        } catch (PDOException) {
+            // Fall back cleanly to built-in demo session object
+        }
+    }
+
+    session_regenerate_id(true);
+    $_SESSION['voltgrid_user'] = $demoUser;
+
+    json_response([
+        'ok'      => true,
+        'message' => 'Signed in as Demo Homeowner.',
+        'user'    => $demoUser,
+    ], 200);
+}
+
+// 3. Login or Register (requires MySQL `users` table)
+$dbErr = null;
+$pdo   = try_get_db_connection($dbErr);
+if (!$pdo instanceof PDO) {
+    json_response([
+        'ok'         => false,
+        'error'      => 'MySQL database is offline. You can use "Continue as Demo User" right now.',
+        'setup_hint' => 'Start MySQL in XAMPP and import sql/schema.sql.',
+    ], 503);
+}
+
+$email = strtolower(sanitize_string($payload['email'] ?? '', 150, ''));
+$pass  = is_string($payload['password'] ?? null) ? $payload['password'] : '';
+
+if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    json_response(['ok' => false, 'error' => 'Please enter a valid email address.'], 400);
+}
+
+try {
+    if ($action === 'register') {
+        $fullName = sanitize_string($payload['full_name'] ?? '', 100, '');
+        if (strlen($fullName) < 2) {
+            json_response(['ok' => false, 'error' => 'Please enter your full name (at least 2 characters).'], 400);
+        }
+        if (strlen($pass) < 6) {
+            json_response(['ok' => false, 'error' => 'Password must be at least 6 characters long.'], 400);
+        }
+
+        // Check for duplicate email
+        $dup = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
+        $dup->execute([':email' => $email]);
+        if ($dup->fetchColumn() !== false) {
+            json_response(['ok' => false, 'error' => 'An account with this email already exists. Try signing in instead.'], 409);
+        }
+
+        $hash = password_hash($pass, PASSWORD_DEFAULT);
+        $ins  = $pdo->prepare(
+            "INSERT INTO users (full_name, email, password_hash, role, active_preset_id)
+             VALUES (:full_name, :email, :password_hash, 'owner', 1)"
+        );
+        $ins->execute([
+            ':full_name'     => $fullName,
+            ':email'         => $email,
+            ':password_hash' => $hash,
+        ]);
+
+        $newUser = [
+            'id'               => (int) $pdo->lastInsertId(),
+            'full_name'        => $fullName,
+            'email'            => $email,
+            'role'             => 'owner',
+            'active_preset_id' => 1,
+        ];
+
+        session_regenerate_id(true);
+        $_SESSION['voltgrid_user'] = $newUser;
+
+        json_response([
+            'ok'      => true,
+            'message' => 'Account created! Welcome to VoltGrid.',
+            'user'    => $newUser,
+        ], 201);
+    }
+
+    // Action: login
+    if ($pass === '') {
+        json_response(['ok' => false, 'error' => 'Please enter your password.'], 400);
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT id, full_name, email, password_hash, role, active_preset_id
+         FROM users
+         WHERE email = :email
+         LIMIT 1'
+    );
+    $stmt->execute([':email' => $email]);
+    $row = $stmt->fetch();
+
+    // Allow demo@voltgrid.pk with password "demo1234" cleanly as well as bcrypt verify
+    $passwordMatches = false;
+    if ($row) {
+        $passwordMatches = password_verify($pass, (string) $row['password_hash'])
+            || ($email === 'demo@voltgrid.pk' && $pass === 'demo1234');
+    }
+
+    if (!$row || !$passwordMatches) {
+        json_response(['ok' => false, 'error' => 'Incorrect email or password.'], 401);
+    }
+
+    $loggedUser = [
+        'id'               => (int) $row['id'],
+        'full_name'        => (string) $row['full_name'],
+        'email'            => (string) $row['email'],
+        'role'             => (string) $row['role'],
+        'active_preset_id' => (int) ($row['active_preset_id'] ?? 1),
+    ];
+
+    session_regenerate_id(true);
+    $_SESSION['voltgrid_user'] = $loggedUser;
+
+    json_response([
+        'ok'      => true,
+        'message' => 'Signed in successfully.',
+        'user'    => $loggedUser,
+    ], 200);
+} catch (PDOException $e) {
+    if ((string) $e->getCode() === '42S02') {
+        json_response([
+            'ok'         => false,
+            'error'      => 'The users table is not imported yet. Re-import sql/schema.sql or click "Continue as Demo User".',
+            'setup_hint' => 'Import sql/schema.sql via phpMyAdmin.',
+        ], 503);
+    }
+    handle_db_exception($e, 'auth_' . $action);
+}
+
