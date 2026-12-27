@@ -116,7 +116,7 @@ render_page_start(
                     </div>
                 <?php else: ?>
                     <p style="font-size:0.88rem;color:var(--text-secondary);">
-                        You are browsing in Guest Mode. Sign in, register an account, or use the 1-click Demo User button for your viva.
+                        You are browsing in Guest Mode. Sign in, create an account, or use the 1-click Demo User option to explore all features..
                     </p>
                     <a href="login.php" class="btn btn-primary">Sign In or Create Account</a>
                 <?php endif; ?>
