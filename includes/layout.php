@@ -238,6 +238,7 @@ function render_page_end(array $extraScripts = []): void
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
             integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo="
             crossorigin="anonymous"></script>
+    <script src="assets/js/bg_motion.js"></script>
     <script src="assets/js/canvas_grid.js"></script>
     <script src="assets/js/app.js"></script>
     <script src="assets/js/assistant.js"></script>
