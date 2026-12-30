@@ -1,12 +1,9 @@
 {
   "builds": [
-    { "src": "api/*.php", "use": "vercel-php@0.7.3" },
-    { "src": "*.php", "use": "vercel-php@0.7.3" }
+    { "src": "api/router.php", "use": "vercel-php@0.7.3" }
   ],
   "routes": [
     { "src": "/assets/(.*)", "dest": "/assets/$1" },
-    { "src": "/api/(.*\\.php)", "dest": "/api/$1" },
-    { "src": "/(.*\\.php)", "dest": "/$1" },
-    { "src": "/", "dest": "/index.php" }
+    { "src": "/(.*)", "dest": "/api/router.php" }
   ]
 }
