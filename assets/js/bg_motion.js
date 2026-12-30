@@ -1,11 +1,10 @@
 /**
- * VoltGrid — Live Ambient Energy Background (60fps Canvas)
- * Subtle, modern, video-like atmospheric motion tailored for Light & Dark modes.
+ * VoltGrid — Studio-Grade Fluid Energy Mesh & Aurora Ribbon Background
+ * Smooth 60fps organic silk waves + precision architectural grid,
+ * calibrated for both Light Mode and Dark Mode.
  */
 (function () {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return;
-  }
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function init() {
     if (document.getElementById('vg-ambient-canvas')) return;
@@ -13,19 +12,12 @@
     var canvas = document.createElement('canvas');
     canvas.id = 'vg-ambient-canvas';
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.style.cssText = [
-      'position:fixed',
-      'inset:0',
-      'width:100%',
-      'height:100%',
-      'z-index:0',
-      'pointer-events:none',
-      'display:block'
-    ].join(';');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;';
     document.body.insertBefore(canvas, document.body.firstChild);
 
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { alpha: false });
     var w = 0, h = 0, dpr = 1;
+    var mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -38,137 +30,142 @@
 
     resize();
     window.addEventListener('resize', resize);
-
-    // Soft organic ambient light orbs (cinematic slow drift)
-    var orbs = [
-      { bx: 0.16, by: 0.22, r: 0.42, spx: 0.00018, spy: 0.00014, ph: 0.0 },
-      { bx: 0.84, by: 0.18, r: 0.38, spx: 0.00015, spy: 0.00019, ph: 2.1 },
-      { bx: 0.52, by: 0.82, r: 0.46, spx: 0.00013, spy: 0.00016, ph: 4.2 },
-      { bx: 0.78, by: 0.72, r: 0.34, spx: 0.00021, spy: 0.00012, ph: 5.5 }
-    ];
-
-    // Refined floating particles (solar energy flow)
-    var COUNT = 44;
-    var particles = [];
-    for (var i = 0; i < COUNT; i++) {
-      particles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.26,
-        vy: -0.10 - Math.random() * 0.22,
-        size: 1.1 + Math.random() * 2.0,
-        alpha: 0.20 + Math.random() * 0.42,
-        pulse: Math.random() * Math.PI * 2
-      });
-    }
+    window.addEventListener('mousemove', function (e) {
+      tx = e.clientX / Math.max(w, 1);
+      ty = e.clientY / Math.max(h, 1);
+    }, { passive: true });
 
     function isDark() {
       return document.documentElement.getAttribute('data-theme') === 'dark';
     }
 
-    var t0 = performance.now();
+    // Smooth silk-ribbon wave definitions
+    var ribbons = [
+      { yBase: 0.28, amp1: 58, amp2: 32, freq1: 0.0019, freq2: 0.0037, speed1: 0.00055, speed2: -0.00038, thickness: 260, phase: 0.0 },
+      { yBase: 0.52, amp1: 72, amp2: 38, freq1: 0.0015, freq2: 0.0029, speed1: -0.00046, speed2: 0.00032, thickness: 320, phase: 2.2 },
+      { yBase: 0.76, amp1: 54, amp2: 28, freq1: 0.0021, freq2: 0.0041, speed1: 0.00041, speed2: 0.00027, thickness: 240, phase: 4.5 }
+    ];
 
-    function frame(now) {
-      var t = now - t0;
+    var start = performance.now();
+
+    function drawFrame(now) {
+      var t = reduced ? 0 : (now - start);
       var dark = isDark();
 
-      // Base surface gradient
-      var base = ctx.createLinearGradient(0, 0, w, h);
+      // Smooth pointer parallax easing
+      mx += (tx - mx) * 0.035;
+      my += (ty - my) * 0.035;
+      var px = (mx - 0.5) * 32;
+      var py = (my - 0.5) * 24;
+
+      // 1. Rich Studio Base Gradient
+      var bg = ctx.createLinearGradient(0, 0, w, h);
       if (dark) {
-        base.addColorStop(0, '#07111a');
-        base.addColorStop(0.5, '#0b1824');
-        base.addColorStop(1, '#081b18');
+        bg.addColorStop(0, '#040914');
+        bg.addColorStop(0.5, '#071220');
+        bg.addColorStop(1, '#041417');
       } else {
-        base.addColorStop(0, '#f4faf7');
-        base.addColorStop(0.5, '#f2f7fb');
-        base.addColorStop(1, '#f8faf6');
+        bg.addColorStop(0, '#f8fafc');
+        bg.addColorStop(0.5, '#f2f7f9');
+        bg.addColorStop(1, '#f4faf7');
       }
-      ctx.fillStyle = base;
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Drifting atmospheric color fields
-      var lightColors = [
-        'rgba(16, 185, 129, 0.20)',
-        'rgba(14, 165, 233, 0.17)',
-        'rgba(245, 158, 11, 0.12)',
-        'rgba(52, 211, 153, 0.16)'
+      // 2. Large Soft Atmospheric Mesh Glows (Stripe / Apple style)
+      var blobs = dark ? [
+        { x: 0.18, y: 0.20, r: 0.52, c0: 'rgba(16, 185, 129, 0.24)', c1: 'rgba(16, 185, 129, 0)', sx: 0.00022, sy: 0.00017, ph: 0.4 },
+        { x: 0.82, y: 0.24, r: 0.50, c0: 'rgba(14, 165, 233, 0.22)', c1: 'rgba(14, 165, 233, 0)', sx: -0.00018, sy: 0.00021, ph: 1.9 },
+        { x: 0.52, y: 0.84, r: 0.56, c0: 'rgba(6, 182, 212, 0.18)', c1: 'rgba(6, 182, 212, 0)', sx: 0.00016, sy: -0.00019, ph: 3.7 },
+        { x: 0.76, y: 0.74, r: 0.40, c0: 'rgba(245, 158, 11, 0.10)', c1: 'rgba(245, 158, 11, 0)', sx: -0.00024, sy: -0.00014, ph: 5.1 }
+      ] : [
+        { x: 0.16, y: 0.18, r: 0.52, c0: 'rgba(16, 185, 129, 0.22)', c1: 'rgba(16, 185, 129, 0)', sx: 0.00022, sy: 0.00017, ph: 0.4 },
+        { x: 0.84, y: 0.22, r: 0.48, c0: 'rgba(56, 189, 248, 0.22)', c1: 'rgba(56, 189, 248, 0)', sx: -0.00018, sy: 0.00021, ph: 1.9 },
+        { x: 0.50, y: 0.85, r: 0.55, c0: 'rgba(52, 211, 153, 0.18)', c1: 'rgba(52, 211, 153, 0)', sx: 0.00016, sy: -0.00019, ph: 3.7 },
+        { x: 0.78, y: 0.70, r: 0.42, c0: 'rgba(251, 191, 36, 0.14)', c1: 'rgba(251, 191, 36, 0)', sx: -0.00024, sy: -0.00014, ph: 5.1 }
       ];
-      var darkColors = [
-        'rgba(16, 185, 129, 0.22)',
-        'rgba(14, 165, 233, 0.18)',
-        'rgba(245, 158, 11, 0.09)',
-        'rgba(6, 182, 212, 0.14)'
-      ];
-      var palette = dark ? darkColors : lightColors;
+
       var maxDim = Math.max(w, h);
-
-      for (var o = 0; o < orbs.length; o++) {
-        var orb = orbs[o];
-        var ox = (orb.bx + Math.sin(t * orb.spx + orb.ph) * 0.13) * w;
-        var oy = (orb.by + Math.cos(t * orb.spy + orb.ph) * 0.11) * h;
-        var rad = orb.r * maxDim * (0.94 + Math.sin(t * 0.00025 + orb.ph) * 0.08);
-
-        var grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
-        grad.addColorStop(0, palette[o]);
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
+      for (var b = 0; b < blobs.length; b++) {
+        var bl = blobs[b];
+        var bx = (bl.x + Math.sin(t * bl.sx + bl.ph) * 0.11) * w + px * (0.4 + b * 0.15);
+        var by = (bl.y + Math.cos(t * bl.sy + bl.ph) * 0.09) * h + py * (0.4 + b * 0.15);
+        var br = bl.r * maxDim;
+        var g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, bl.c0);
+        g.addColorStop(1, bl.c1);
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Subtle diagonal architectural shimmer wave
-      var sweep = ((t * 0.000045) % 1.8) - 0.4;
-      var sx = sweep * w;
-      var beam = ctx.createLinearGradient(sx - 240, 0, sx + 240, h);
-      beam.addColorStop(0, 'rgba(255,255,255,0)');
-      beam.addColorStop(0.5, dark ? 'rgba(52, 211, 153, 0.045)' : 'rgba(255, 255, 255, 0.34)');
-      beam.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = beam;
-      ctx.fillRect(0, 0, w, h);
+      // 3. Flowing Silk Energy Ribbons (Smooth Video-Like Motion)
+      var ribbonStyles = dark ? [
+        { fill0: 'rgba(16, 185, 129, 0.16)', fill1: 'rgba(16, 185, 129, 0)', stroke: 'rgba(52, 211, 153, 0.28)' },
+        { fill0: 'rgba(14, 165, 233, 0.15)', fill1: 'rgba(14, 165, 233, 0)', stroke: 'rgba(56, 189, 248, 0.24)' },
+        { fill0: 'rgba(20, 184, 166, 0.12)', fill1: 'rgba(20, 184, 166, 0)', stroke: 'rgba(45, 212, 191, 0.20)' }
+      ] : [
+        { fill0: 'rgba(16, 185, 129, 0.14)', fill1: 'rgba(16, 185, 129, 0)', stroke: 'rgba(16, 185, 129, 0.24)' },
+        { fill0: 'rgba(14, 165, 233, 0.13)', fill1: 'rgba(14, 165, 233, 0)', stroke: 'rgba(14, 165, 233, 0.20)' },
+        { fill0: 'rgba(245, 158, 11, 0.09)', fill1: 'rgba(245, 158, 11, 0)', stroke: 'rgba(16, 185, 129, 0.16)' }
+      ];
 
-      // Floating energy particles & delicate connection lines
-      var lineRGB = dark ? '52, 211, 153' : '16, 185, 129';
-      var dotRGB = dark ? '110, 231, 183' : '5, 150, 105';
-      var maxDist = 125;
+      var step = Math.max(18, Math.floor(w / 64));
+      for (var r = 0; r < ribbons.length; r++) {
+        var rb = ribbons[r];
+        var st = ribbonStyles[r];
+        var baseY = rb.yBase * h + py * (0.5 + r * 0.2);
 
-      for (var i = 0; i < particles.length; i++) {
-        var p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.pulse += 0.015;
-
-        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
-        if (p.x < -12) p.x = w + 12;
-        if (p.x > w + 12) p.x = -12;
-
-        var a = p.alpha * (0.65 + 0.35 * Math.sin(p.pulse));
-        ctx.fillStyle = 'rgba(' + dotRGB + ',' + (dark ? a : a * 0.8) + ')';
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-
-        for (var j = i + 1; j < particles.length; j++) {
-          var q = particles[j];
-          var dx = p.x - q.x;
-          var dy = p.y - q.y;
-          var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < maxDist) {
-            var la = (1 - d / maxDist) * (dark ? 0.16 : 0.13);
-            ctx.strokeStyle = 'rgba(' + lineRGB + ',' + la + ')';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.stroke();
-          }
+        for (var x = -step; x <= w + step; x += step) {
+          var y = baseY
+            + Math.sin(x * rb.freq1 + t * rb.speed1 + rb.phase) * rb.amp1
+            + Math.cos(x * rb.freq2 + t * rb.speed2 + rb.phase * 1.4) * rb.amp2;
+          if (x === -step) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
+
+        // Crisp luminous crest hairline
+        ctx.strokeStyle = st.stroke;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Soft silk ribbon body fading downward
+        ctx.lineTo(w + step, baseY + rb.thickness);
+        ctx.lineTo(-step, baseY + rb.thickness);
+        ctx.closePath();
+
+        var rg = ctx.createLinearGradient(0, baseY - rb.amp1, 0, baseY + rb.thickness);
+        rg.addColorStop(0, st.fill0);
+        rg.addColorStop(1, st.fill1);
+        ctx.fillStyle = rg;
+        ctx.fill();
       }
 
-      requestAnimationFrame(frame);
+      // 4. Ultra-Fine Precision Architectural Grid (Linear / Vercel aesthetic)
+      var gridSize = 48;
+      var gxOff = ((t * 0.008) % gridSize) + px * 0.15;
+      var gyOff = ((t * 0.005) % gridSize) + py * 0.15;
+      ctx.strokeStyle = dark ? 'rgba(148, 163, 184, 0.045)' : 'rgba(15, 23, 42, 0.038)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var gx = -gridSize + (gxOff % gridSize); gx < w + gridSize; gx += gridSize) {
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+      }
+      for (var gy = -gridSize + (gyOff % gridSize); gy < h + gridSize; gy += gridSize) {
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+      }
+      ctx.stroke();
+
+      if (!reduced) {
+        requestAnimationFrame(drawFrame);
+      }
     }
 
-    requestAnimationFrame(frame);
+    requestAnimationFrame(drawFrame);
   }
 
   if (document.readyState === 'loading') {
