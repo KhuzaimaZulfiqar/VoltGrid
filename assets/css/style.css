@@ -1664,7 +1664,7 @@ body {
     }
 }
 
-/* === VoltGrid Live Ambient Canvas Background & Refined Glass UI === */
+/* === VoltGrid Studio Fluid Background & Elevated Glass UI === */
 html, body {
   background: transparent !important;
 }
@@ -1697,42 +1697,60 @@ main {
 .mobile-topbar {
   position: relative;
   z-index: 20;
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
 
-/* Crisp frosted-glass sidebar */
+html[data-theme="dark"] .mobile-topbar {
+  background: rgba(7, 15, 28, 0.78) !important;
+}
+
+/* Elevated frosted-glass sidebar */
 .sidebar {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(255, 255, 255, 0.68) !important;
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   border-right: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.03);
 }
 
 html[data-theme="dark"] .sidebar {
-  background: rgba(10, 18, 30, 0.72) !important;
+  background: rgba(7, 15, 28, 0.68) !important;
   border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.35);
 }
 
-/* Clean modern glass cards with subtle tactile hover */
+/* Crisp multi-layered glass cards (light & dark calibrated) */
 .card,
 .kpi-card,
 .panel,
 .status-banner,
 .notice-banner {
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(16px) saturate(135%);
-  -webkit-backdrop-filter: blur(16px) saturate(135%);
-  border: 1px solid rgba(15, 23, 42, 0.07) !important;
-  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.045) !important;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+  background: rgba(255, 255, 255, 0.74) !important;
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 28px rgba(15, 23, 42, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease,
+              background 0.24s ease;
 }
 
 .card:hover,
 .kpi-card:hover,
 .panel:hover {
-  background: rgba(255, 255, 255, 0.84) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
-  border-color: rgba(16, 185, 129, 0.28) !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.04),
+    0 14px 36px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
 }
 
 html[data-theme="dark"] .card,
@@ -1740,16 +1758,23 @@ html[data-theme="dark"] .kpi-card,
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .status-banner,
 html[data-theme="dark"] .notice-banner {
-  background: rgba(15, 25, 40, 0.68) !important;
+  background: rgba(11, 22, 38, 0.64) !important;
   border: 1px solid rgba(148, 163, 184, 0.14) !important;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28) !important;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.25),
+    0 10px 32px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
 
 html[data-theme="dark"] .card:hover,
 html[data-theme="dark"] .kpi-card:hover,
 html[data-theme="dark"] .panel:hover {
-  background: rgba(18, 30, 48, 0.80) !important;
-  border-color: rgba(52, 211, 153, 0.30) !important;
+  background: rgba(14, 28, 48, 0.78) !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.30),
+    0 16px 40px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.11) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
